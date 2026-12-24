@@ -88,12 +88,16 @@ function updateHome() {
   $('start').textContent = little ? 'はじめる' : '学習スタート';
   $('book').textContent = little ? 'かんじずかん' : '漢字図鑑';
   $('history').textContent = little ? 'きろく' : '学習記録';
+  $('reviewNote').textContent = '復習は1回につき最大30問です。';
   const {total, right} = record;
   stats('stats', [[little?'こたえた':'累計回答数', total + '問'],
     [little?'せいかい':'累計正解数', right + '問'], [little?'せいかいりつ':'正答率', rate(right,total)]]);
   const pending = reviewSession(record, record.grade).length;
   $('review').textContent = (little ? 'もういちど' : '苦手を復習') + `（${pending}問）`;
   $('review').disabled = !pending;
+  $('reviewNote').hidden = pending <= 30;
+  $('switchUser').textContent = little ? 'ひとをかえる' : '生徒の切り替え';
+  $('quit').textContent = little ? 'やめる' : '中断';
   updateMethods();
 }
 
@@ -180,6 +184,7 @@ function ask() {
   const q = questions[logs.length];
   const {item, skill, method, sentence, limit} = q;
   const little = item.grade === 0;
+  $('level').textContent = courses[item.grade].label;
   $('counter').textContent = `${logs.length+1} / ${questions.length}`;
   $('feedback').replaceChildren();
   $('task').textContent = {
@@ -218,7 +223,7 @@ function ask() {
   skip.onclick = () => grade(false, 'skip');
   response.append(skip);
   $('bar').style.width = limit ? '100%' : (logs.length + 1) / questions.length * 100 + '%';
-  $('time').textContent = limit ? limit + '秒' : skills[skill] + ' ・ 時間制限なし';
+  $('time').textContent = limit ? limit + '秒' : little ? 'じかんは じゆう' : skills[skill] + ' ・ 時間制限なし';
   if (limit) {
     deadline = Date.now() + limit * 1000;
     timer = setInterval(() => {
@@ -239,7 +244,7 @@ function drawPads(q) {
   $('response').innerHTML = `<p class="muted">左から1文字ずつ書こう。書き直すときは「消す」を押してください。</p>
     <div class="pad" id="pads"></div><div class="actions" id="tools"><button id="clear">消す</button>
     <button id="check" class="secondary" disabled>お手本を見る</button></div>`;
-  for (const char of q.item.word) {
+  for (let i=0; i<[...q.item.word].length; i++) {
     const pad = document.createElement('canvas');
     pad.width = pad.height = 480;
     pad.setAttribute('aria-label', `${$('pads').childElementCount+1}文字目の手書き欄`);
@@ -286,6 +291,7 @@ function drawPads(q) {
     $('tools').remove();
     $('response').querySelector('.skip').remove();
     $('response').querySelector('p').textContent = '自分の字と下のお手本を見比べてみよう。';
+    $('pads').querySelectorAll('canvas').forEach(canvas => canvas.style.touchAction = 'auto');
     $('response').insertAdjacentHTML('beforeend', `<div class="pad">${[...q.item.word].map(char =>
       '<span class="sample">'+char+'</span>').join('')}</div><div class="actions">
       <button id="miss">もう少し</button><button class="secondary" id="pass">書けた</button></div>`);
@@ -310,12 +316,14 @@ function grade(ok, cause, value='') {
   save();
   $('response').replaceChildren();
   $('time').textContent = skills[q.skill];
-  const verdict = cause === 'timeout' ? '時間切れ' : ok ? 'せいかい！' : 'もう一度おぼえよう';
+  const little = item.grade === 0;
+  const verdict = cause === 'timeout' ? '時間切れ' : little ?
+    (ok ? 'せいかい！' : 'おぼえてみよう') : (ok ? '正解！' : '答えを確認しよう');
   $('feedback').innerHTML = `<b class="${ok?'correct':'wrong'}">${verdict}${cause==='self'?'（自己採点）':''}</b>
     ${value && !ok ? '<p>あなたの答え　'+escapeText(value)+'</p>' : ''}
     <p><b>${item.word}（${item.kana}）</b></p>
     <p>${item.meaning}</p><p class="muted">${item.example.replace('_', item.word)}</p>
-    <button class="primary" id="next">${logs.length===questions.length?'結果を見る':'つぎへ'}</button>`;
+    <button class="primary" id="next">${logs.length===questions.length ? (little?'けっかをみる':'結果を見る') : (little?'つぎへ':'次へ')}</button>`;
   $('next').onclick = ask;
   $('next').focus({preventScroll:true});
   $('next').scrollIntoView({block:'nearest'});
@@ -333,6 +341,8 @@ function logRow(log, history) {
 
 function results() {
   show('results');
+  $('level').textContent = questions.every(q=>q.item.grade === questions[0].item.grade)
+    ? courses[questions[0].item.grade].label : '全コース';
   const right = logs.filter(l => l.ok).length;
   stats('score', [['問題数', logs.length+'問'], ['正解',right+'問'], ['正答率',rate(right,logs.length)]]);
   $('breakdown').textContent = Object.entries(skills).map(([skill,label]) => {

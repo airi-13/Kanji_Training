@@ -41,7 +41,9 @@ function choices(q) {
   const wrong = courses[item.grade].items.filter(other =>
     other.id !== item.id && other.kana !== item.kana && other.word !== item.word);
   const options = new Set([correctAnswer(q)]);
-  for (const other of shuffled(wrong)) {
+  // 文字数だけで正解を推測しにくくする。距離が同じ候補はランダム順。
+  const gap = other => Math.abs(other[field].length - item[field].length);
+  for (const other of shuffled(wrong).sort((a,b) => gap(a)-gap(b))) {
     options.add(other[field]);
     if (options.size === size) break;
   }

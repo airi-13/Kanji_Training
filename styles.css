@@ -26,8 +26,11 @@ select,input{font-size:16px;color:inherit}
 .choices{grid-template-columns:1fr 1fr}
 .choices button{padding:18px 10px;font-size:22px;overflow-wrap:anywhere}
 .choices button:hover{border-color:#e60012}
+.choices:not(.definitions) button:last-child:nth-child(odd){grid-column:1/-1}
+#home .actions button.secondary:not(:disabled){background:#fff0f1}
+@media(min-width:376px) and (max-width:430px){#course{font-size:14px}}
 .definitions{grid-template-columns:1fr}
-.definitions button{font-size:17px;text-align:left}
+.definitions button{font-size:17px;text-align:left;line-height:1.6}
 #response input{font-size:22px}
 #response .skip{display:block;margin:14px auto 0;font-size:14px;background:transparent;color:#535969}
 #feedback:not(:empty){margin-top:18px;border-top:1px solid #eee;padding-top:18px}
