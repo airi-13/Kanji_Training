@@ -3,7 +3,9 @@
 幼児から高校生まで、漢字や熟語の読み・書き・意味を練習するWebアプリです。
 [英単語トレーニング](https://github.com/airi-13/EnglishWord_HSEE) と同じ赤いヘッダー、白いカード、出題設定、問題、結果の流れを使います。端末内での学習には外部API、外部ライブラリ、アカウント登録は不要です。
 
-[GitHub Pagesで学習を始める](https://airi-13.github.io/Kanji_Training/)
+[漢字トレーニングで学習する](https://kanji-training.iri130530.workers.dev/)　｜　[先生用の管理画面](https://kanji-training.iri130530.workers.dev/teacher)
+
+[GitHub Pages版](https://airi-13.github.io/Kanji_Training/) はブラウザ内に保存するお試し用です。
 
 ## 試し方
 
@@ -27,7 +29,7 @@
 
 ## 教材管理と生徒ログイン
 
-[教材管理を試す](https://airi-13.github.io/Kanji_Training/teacher.html) から、表記、読み、例文、意味、絵文字、出題状態を直接変更できます。GitHub Pages版は操作したブラウザだけに保存します。学校や塾で全員に反映する場合は [Cloudflare Workers と D1 の設定手順](worker/README.md) に従ってください。Apps Scriptは不要です。
+[教材管理を試す](https://airi-13.github.io/Kanji_Training/teacher.html) から、表記、読み、例文、意味、絵文字、出題状態を直接変更できます。GitHub Pages版は操作したブラウザだけに保存します。学校や塾で全員に反映する場合は [先生用の管理画面](https://kanji-training.iri130530.workers.dev/teacher) を使ってください。開発者向けの [Cloudflare Workers と D1 の設定手順](worker/README.md) もあります。Apps Scriptは不要です。
 
 1. 「＋ 教材を追加」または一覧の「編集」を開き、項目を入力します。例文には出題箇所を半角の `_` で1か所示します。
 2. 出題プレビューを確認して「保存する」を押します。学習画面を再読み込みすると反映されます。

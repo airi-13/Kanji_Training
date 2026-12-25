@@ -399,6 +399,7 @@ function listEntries() {
 }
 
 async function initialize() {
+  $('loading').hidden=false;
   if (KanjiCatalog.remote) $('teacherLink').textContent='管理者ログイン';
   try {
     const data=await KanjiCatalog.read();
@@ -411,6 +412,8 @@ async function initialize() {
     $('notice').hidden=false;
     $('notice').textContent='教材を読み込めませんでした。再読み込みしてください。';
     return;
+  } finally {
+    $('loading').hidden=true;
   }
   selectUser(user);
   enableClassroom();

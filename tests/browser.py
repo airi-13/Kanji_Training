@@ -11,6 +11,7 @@ with sync_playwright() as playwright:
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(4500)
     page.goto(url)
+    page.wait_for_selector('#home')
     click = page.click
     select = page.select_option
     visible = page.is_visible
@@ -56,6 +57,7 @@ with sync_playwright() as playwright:
         click("#next")
     assert "67%" in page.inner_text("#score")
     page.reload()
+    page.wait_for_selector("#home")
     assert page.input_value("#course") == "4"
     assert "1問" in page.inner_text("#review")
     click("#review")
