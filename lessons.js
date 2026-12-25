@@ -153,3 +153,4 @@ const courses = lessons.map(([label, text], grade) => ({
     return {id: word + '-' + kana, grade, word, kana, example, meaning, picture};
   })
 }));
+globalThis.kanjiSeed = courses;

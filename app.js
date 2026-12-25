@@ -77,9 +77,11 @@ function setDefaults() {
   $('skill').value = 'read';
   $('limit').value = 0;
   const poolSize = record.grade === -1 ? items.length : courses[record.grade].items.length;
-  $('count').innerHTML = [3, 5, 10, 15, 20, 30].filter(n => n <= poolSize)
-    .map(n => `<option value="${n}">${n}問</option>`).join('');
-  $('count').value = little ? 3 : 10;
+  const counts = [3,5,10,15,20,30].filter(n => n <= poolSize);
+  if (poolSize && poolSize < 30 && !counts.includes(poolSize)) counts.push(poolSize);
+  $('count').innerHTML = counts.map(n => `<option value="${n}">${n}問</option>`).join('');
+  $('count').value = counts.includes(little ? 3 : 10) ? (little ? 3 : 10) : counts.at(-1);
+  $('start').disabled = !poolSize;
 }
 
 function updateHome() {
@@ -111,6 +113,7 @@ function updateMethods() {
   $('format').disabled = skill === 'write';
   if (skill === 'write') $('format').value = 'example';
   const tips = [];
+  if ($('start').disabled) tips.push('このコースに出題中の教材がありません。ほかのコースを選んでください。');
   if (skill === 'meaning') tips.push('意味は選択式です。');
   if (skill === 'mix') tips.push('読み・書き・意味から出題。意味は選択式、書きは例文です。');
   if (skill === 'write') tips.push('書きは例文を見て漢字で答えます。');
@@ -194,9 +197,9 @@ function ask() {
     meaning: little ? 'どんな いみかな？' : '意味を選ぼう'
   }[skill];
   const value = skill === 'write' ? item.kana : item.word;
-  const target = `<span class="target-word${sentence?'':' solo'}">${value}</span>`;
-  const picture = little && skill !== 'meaning' ? `<span class="picture" aria-hidden="true">${item.picture}</span>` : '';
-  $('prompt').innerHTML = picture + '<div>' + (sentence ? item.example.replace('_', target) : target) + '</div>';
+  const target = `<span class="target-word${sentence?'':' solo'}">${escapeText(value)}</span>`;
+  const picture = little && skill !== 'meaning' ? `<span class="picture" aria-hidden="true">${escapeText(item.picture)}</span>` : '';
+  $('prompt').innerHTML = picture + '<div>' + (sentence ? escapeText(item.example).replace('_', () => target) : target) + '</div>';
   const response = $('response');
   response.replaceChildren();
   if (method === 'choice') {
@@ -324,7 +327,7 @@ function grade(ok, cause, value='') {
   $('feedback').innerHTML = `<b class="${ok?'correct':'wrong'}">${verdict}${cause==='self'?'（自己採点）':''}</b>
     ${value && !ok ? '<p>あなたの答え　'+escapeText(value)+'</p>' : ''}
     <p><b>${item.word}（${item.kana}）</b></p>
-    <p>${item.meaning}</p><p class="muted">${item.example.replace('_', item.word)}</p>
+    <p>${escapeText(item.meaning)}</p><p class="muted">${escapeText(item.example.replace('_', item.word))}</p>
     <button class="primary" id="next">${logs.length===questions.length ? (little?'けっかをみる':'結果を見る') : (little?'つぎへ':'次へ')}</button>`;
   $('next').onclick = ask;
   $('next').focus({preventScroll:true});
@@ -338,7 +341,7 @@ function logRow(log, history) {
   return `<div class="answer-row"><b class="${log.ok?'correct':'wrong'}">${log.ok?'○':'×'}</b>
     <div class="detail">${item.word}（${item.kana}）
     <small>${date}${skills[log.skill]}　${cause}${log.value && !log.ok ? '回答　'+escapeText(log.value) : ''}</small>
-    <small>${item.meaning}</small></div></div>`;
+    <small>${escapeText(item.meaning)}</small></div></div>`;
 }
 
 function results() {
@@ -386,8 +389,8 @@ function listEntries() {
         const p = record.progress[keyFor(item,key)];
         return label+' '+(p ? p.right+'/'+p.attempts : '未学習');
       }).join('　');
-      return `<details class="entry"><summary>${item.picture || ''} ${item.word}<small>${item.kana}</small></summary>
-        <p>${item.meaning}</p><p>${item.example.replace('_','<b>'+item.word+'</b>')}</p>
+      return `<details class="entry"><summary>${escapeText(item.picture || '')} ${item.word}<small>${item.kana}</small></summary>
+        <p>${escapeText(item.meaning)}</p><p>${escapeText(item.example).replace('_','<b>'+item.word+'</b>')}</p>
         <p class="muted">${courses[item.grade].label} ・ ${progress}</p>
         <button class="secondary" data-index="${i}">この語を書いてみる</button></details>`;
     }).join('');
@@ -395,6 +398,21 @@ function listEntries() {
     start([{item:found[Number(button.dataset.index)],skill:'write',sentence:true,method:'draw',limit:0}]));
 }
 
-selectUser(user);
-
-enableClassroom();
+async function initialize() {
+  if (KanjiCatalog.remote) $('teacherLink').textContent='管理者ログイン';
+  try {
+    const data=await KanjiCatalog.read();
+    const active=data.rows.filter(r=>r.active);
+    items.splice(0,items.length,...active);
+    byId.clear();
+    for(const item of items) byId.set(item.id,item);
+    courses.forEach((course,i)=>{course.items=items.filter(item=>item.grade===i);});
+  } catch {
+    $('notice').hidden=false;
+    $('notice').textContent='教材を読み込めませんでした。再読み込みしてください。';
+    return;
+  }
+  selectUser(user);
+  enableClassroom();
+}
+initialize();

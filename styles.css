@@ -86,3 +86,38 @@ canvas{touch-action:none;cursor:crosshair}
 #cloudStatus button{flex-shrink:0}
 #renew{margin:auto;max-width:min(92vw,440px)}
 @media(max-width:520px){.account{flex-direction:column}.account button{font-size:13px;padding:7px 9px}}
+
+footer a{color:#475466;font-size:14px}
+.teacher .top a{color:white}
+.teacher h2{margin:0}
+.teacher .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.teacher .toolbar .primary{width:auto;margin:0}
+.teacher .minor{margin:8px 0;font-size:14px;color:#586273}
+.teacher .minor button{margin-left:8px}
+.teacher .pager{margin:18px 0}
+.teacher #entries .answer-row{padding:16px 0}
+.teacher .answer-row span{font-size:13px}
+.teacher .answer-row button{font-size:14px}
+.teacher .detail strong{font-size:18px}
+.teacher .detail small{margin-top:4px}
+.teacher .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.teacher .fields label{margin-bottom:0}
+.teacher dialog{margin:auto;max-width:94vw;max-height:94dvh;width:560px}
+.teacher dialog::backdrop{background:#18223470}
+.teacher .preview,.localNote{padding:14px 18px;background:#f5f6f8;border-radius:10px;line-height:1.7;overflow-wrap:anywhere}
+.teacher .localNote{background:#fff0f1;color:#90232c;font-size:14px}
+.teacher #sample{font-size:18px}
+.teacher #message{font-size:14px}
+.teacher #issuedCode{font:18px monospace;overflow-wrap:anywhere;user-select:all}
+.teacher #register{max-width:440px}
+.teacher #roster{margin-top:20px}
+.teacher #students>p{margin-bottom:30px}
+@media(max-width:600px){
+  .teacher .answer-row{flex-wrap:wrap}
+  .teacher .answer-row .detail{flex-basis:100%}
+  .teacher .answer-row span{margin-right:auto}
+  .teacher .filters{grid-template-columns:1fr 1fr}
+  .teacher .filters label:last-child{grid-column:1/-1}
+  .teacher .toolbar button{font-size:14px;padding:9px}
+  .teacher .toolbar h2{font-size:16px}
+}

@@ -12,11 +12,12 @@ def read(name):
     return (root / name).read_text(encoding='utf-8')
 
 html = read('index.html')
+html = re.sub(r'<a id="teacherLink".*?</a>', '<span id="teacherLink"></span>', html)
 icon = b64encode((root/'icon.svg').read_bytes()).decode()
 html = html.replace('href="icon.svg"', 'href="data:image/svg+xml;base64,' + icon + '"')
 html = html.replace('<link rel="stylesheet" href="styles.css">', '<style>\n' + read('styles.css') + '\n</style>')
 scripts = re.findall(r'<script defer src="(.*?)"></script>', html)
-if scripts != ['lessons.js','practice.js','cloud.js','app.js']:
+if scripts != ['lessons.js','catalog.js','practice.js','cloud.js','app.js']:
     raise ValueError('index.htmlのスクリプト構成を確認してください。')
 html = re.sub(r' *<script defer src=".*?"></script>\n', '', html)
 # DOM生成後、外部ファイルと同じ順序で実行する。

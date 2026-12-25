@@ -2,11 +2,12 @@
 
 // Google のデプロイ後に管理者が /exec URL を設定する。認証情報は含めない。
 const classroomEndpoint = '';
-const cloudEnabled = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(classroomEndpoint);
+const cloudEnabled = KanjiCatalog.remote || /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(classroomEndpoint);
 let classroom = null;
 
 async function sendToClassroom(data) {
   if (!cloudEnabled) throw new Error('unconfigured');
+  if (KanjiCatalog.remote) return KanjiCatalog.request('student',data);
   const response = await fetch(classroomEndpoint, {
     method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
     headers:{'Content-Type':'text/plain;charset=UTF-8'},

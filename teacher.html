@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e60012">
+  <meta name="robots" content="noindex">
+  <title>教材管理｜漢字トレーニング</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="./icon.svg">
+  <script defer src="./lessons.js"></script>
+  <script defer src="./catalog.js"></script>
+  <script defer src="./teacher.js"></script>
+</head>
+<body class="teacher">
+  <header class="top"><div class="brand">漢字トレーニング</div><a href="./">学習画面へ</a></header>
+  <main class="container">
+    <section id="sign" class="panel narrow" hidden>
+      <h1>管理者ログイン</h1>
+      <form id="auth">
+        <label>管理者コード<input id="secret" required type="password" autocomplete="current-password"></label>
+        <button class="primary">ログイン</button>
+      </form>
+      <p id="authError" class="error" role="alert"></p>
+    </section>
+    <section id="workspace" hidden>
+      <div class="welcome"><h1 id="heading">教材管理</h1><button id="exit" hidden>ログアウト</button></div>
+      <div class="tabs" id="sections" hidden>
+        <button id="showBank" class="active">教材管理</button><button id="showStudents">生徒管理</button>
+      </div>
+      <p class="localNote" id="localNotice" hidden>お試し版です。変更はこのブラウザの学習画面だけに反映されます。全員に配信するには、Cloudflare版の管理画面を使います。</p>
+      <div class="muted" role="status" id="message"></div>
+      <section id="bank" class="panel">
+        <div class="toolbar"><h2 id="totals"></h2><button id="add" class="primary">＋ 教材を追加</button></div>
+        <div class="filters">
+          <label>学習コース<select id="gradeFilter"><option value="">全コース</option></select></label>
+          <label>出題状態<select id="statusFilter"><option value="">すべて</option><option value="1">出題中</option><option value="0">非公開</option></select></label>
+          <label>漢字・読み・意味<input type="search" id="filter" placeholder="例　努力"></label>
+        </div>
+        <div class="toolbar minor">
+          <span id="matched"></span>
+          <div><button id="csv">CSV出力</button><button id="loadCsv">CSV取込</button>
+            <input id="csvInput" type="file" accept=".csv,text/csv" hidden></div>
+        </div>
+        <div id="entries"></div>
+        <div class="toolbar pager">
+          <button id="prev">前へ</button><span id="page"></span><button id="nextPage">次へ</button>
+        </div>
+        <p class="muted">CSVは全件を出力します。IDを残すと更新、IDを空欄にすると新規追加です。取り込む前に変更件数を確認できます。</p>
+        <button id="resetDemo" hidden>この端末の教材を初期状態に戻す</button>
+      </section>
+      <section id="students" class="panel" hidden>
+        <h2>生徒の登録</h2>
+        <form id="register">
+          <label>生徒番号<input required type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="数字5桁" id="number"></label>
+          <button class="primary">登録してコードを発行</button>
+        </form>
+        <p class="muted">氏名は不要です。再発行すると以前のコードは使えなくなり、学習記録は残ります。</p>
+        <h2>学習状況</h2>
+        <div id="roster"></div>
+      </section>
+    </section>
+    <dialog id="editor" class="panel">
+      <div class="toolbar"><h2 id="editTitle"></h2><button type="button" id="cancel">閉じる</button></div>
+      <form id="editForm">
+        <div class="fields">
+          <label>コース<select id="grade"></select></label>
+          <label>出題状態<select id="active"><option value="1">出題中</option><option value="0">非公開</option></select></label>
+          <label>表記<input required maxlength="12" id="word" placeholder="努力"></label>
+          <label>読み（ひらがな）<input required maxlength="32" id="kana" placeholder="どりょく"></label>
+        </div>
+        <label>例文（出題箇所に半角の _ を入力）<input required maxlength="160" id="example" placeholder="目標に向かって_する。"></label>
+        <label>意味<input required maxlength="160" id="meaning" placeholder="目標に向かって力を尽くすこと"></label>
+        <label>絵文字（幼児コースは必須）<input maxlength="16" id="picture" placeholder="例　🌷"></label>
+        <div class="preview"><span class="muted">出題プレビュー</span><div id="sample"></div></div>
+        <p class="error" role="alert" id="editError"></p>
+        <button id="commit" class="primary">保存する</button>
+      </form>
+    </dialog>
+    <dialog id="issued" class="panel narrow">
+      <h2>ログインコード</h2>
+      <p id="owner"></p>
+      <output id="issuedCode"></output>
+      <p>この画面でだけ確認できます。本人にだけ渡してください。</p>
+      <button class="primary" id="dismiss">確認しました</button>
+    </dialog>
+  </main>
+</body>
+</html>

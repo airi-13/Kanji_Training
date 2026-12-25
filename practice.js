@@ -38,8 +38,13 @@ function choices(q) {
   const {item, skill} = q;
   const size = item.grade === 0 ? 2 : item.grade < 3 ? 3 : 4;
   const field = fieldFor(skill);
-  const wrong = courses[item.grade].items.filter(other =>
-    other.id !== item.id && other.kana !== item.kana && other.word !== item.word);
+  const eligible = other =>
+    other.id !== item.id && other.kana !== item.kana && other.word !== item.word && other[field] !== item[field];
+  const wrong = courses[item.grade].items.filter(eligible);
+  if (wrong.length < size - 1) {
+    wrong.push(...items.filter(other=>other.grade!==item.grade && eligible(other))
+      .sort((a,b)=>Math.abs(a.grade-item.grade)-Math.abs(b.grade-item.grade)).slice(0,size));
+  }
   const options = new Set([correctAnswer(q)]);
   // 文字数だけで正解を推測しにくくする。距離が同じ候補はランダム順。
   const gap = other => Math.abs(other[field].length - item[field].length);
