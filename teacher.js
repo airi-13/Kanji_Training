@@ -53,6 +53,7 @@ function render() {
   for (const entry of matched.slice(page*pageSize,(page+1)*pageSize)) {
     const line=node('div','','answer-row');
     const detail=node('div','','detail');
+    if(entry.target) detail.append(node('span',entry.target,'focusChar'));
     detail.append(node('strong',entry.word+'　'+entry.kana),node('small',courses[entry.grade].label+' ・ '+entry.example.replace('_',entry.word)));
     const toggle=action(entry.active?'非公開にする':'出題を再開',async ()=>{
       if(entry.active && !confirm(entry.word+' を出題対象から外しますか？')) return;
@@ -64,7 +65,7 @@ function render() {
 }
 async function persist(updated,message) {
   const result=await save(updated,revision);
-  rows=updated;
+  rows=updated.map(r=>({...r,target:globalThis.kanjiTargets.get(r.id)||''}));
   revision=result.revision;
   render();
   notify(message+' 学習画面を再読み込みすると反映されます。');
@@ -81,7 +82,7 @@ function preview(){
 }
 function edit(entry){
   editing=entry;
-  $('editTitle').textContent=entry?'教材を編集':'教材を追加';
+  $('editTitle').textContent=entry?(entry.target?'教材を編集　学習する字「'+entry.target+'」':'教材を編集'):'教材を追加';
   for(const field of ['word','kana','meaning','example','picture']) $(field).value=entry?.[field]||'';
   $('grade').value=entry?.grade??($('gradeFilter').value||1);
   $('active').value=entry?.active===false?'0':'1';

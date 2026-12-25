@@ -73,7 +73,7 @@ with sync_playwright() as playwright:
     page.fill("#search", "ドリョク")
     click("summary")
     click(".entry button")
-    assert page.locator("canvas").count() == 2
+    assert page.locator("canvas").count() == 1
     assert page.is_disabled("#check")
     for canvas in page.locator("canvas").all():
         box = canvas.bounding_box()
@@ -88,7 +88,7 @@ with sync_playwright() as playwright:
         page.mouse.move(box["x"]+90, box["y"]+100, steps=5)
         page.mouse.up()
     click("#check")
-    assert page.inner_text(".pad:has(.sample)").replace("\n","") == "努力"
+    assert page.inner_text(".pad:has(.sample)").replace("\n","") == "努"
     check_layout()
     click("#miss")
     click("#next")

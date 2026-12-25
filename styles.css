@@ -121,3 +121,17 @@ footer a{color:#475466;font-size:14px}
   .teacher .toolbar button{font-size:14px;padding:9px}
   .teacher .toolbar h2{font-size:16px}
 }
+
+#schoolPanel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 20px;align-items:center;margin:12px 0;padding:14px 16px;background:#f6f7f9;border-radius:10px}
+#schoolPanel label{margin:0;min-width:0}
+#unitInfo{color:#4a5361;font-size:14px;font-weight:600;text-align:center}
+#unit{font-size:15px}
+#prompt .clue{font-size:17px;font-weight:500;color:#505967;line-height:1.7;margin-top:14px}
+#feedback .answerKanji{font-size:44px;font-weight:700;color:#ba0010;line-height:1.3}
+.focusChar{font-size:24px;color:#b4000d;display:inline-block;text-align:center;min-width:1.65em;background:#fff1f2;border-radius:6px;margin-right:8px}
+@media(max-width:650px){
+  #schoolPanel{grid-template-columns:minmax(0,1fr);padding:12px;gap:6px}
+  #unitInfo{font-size:13px;text-align:left}
+  #unit{font-size:14px}
+  #prompt .clue{font-size:16px}
+}

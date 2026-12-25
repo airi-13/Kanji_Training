@@ -159,7 +159,7 @@ async function logoutClassroom() {
   }
   $('switchUser').hidden = false;
   $('loginButton').textContent = '生徒ログイン';
-  $('privacy').textContent = '学習記録はこのブラウザだけに保存されます。コースの学年は目安です。';
+  $('privacy').textContent = '学習記録はこのブラウザだけに保存されます。小学校は学年別漢字配当表に対応しています。';
   classroomMessage('');
   enableLoginButton();
   selectUser(user);

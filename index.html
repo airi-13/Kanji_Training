@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#e60012">
-  <meta name="description" content="幼児から高校生まで。漢字の読み、書き、意味を、例文や手書きで練習できます。">
+  <meta name="description" content="小学校の教育漢字1,026字を学年別に収録。読み・書き・意味・例文穴埋めを練習できます。幼児・中高生向けのコースもあります。">
   <title>漢字トレーニング</title>
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
@@ -56,10 +56,14 @@
         <div class="filters">
           <label>学習コース<select id="course"></select></label>
           <label>出題方式<select id="format"><option value="example">例文</option><option value="word">漢字・熟語</option><option value="mix">両方</option></select></label>
-          <label>出題内容<select id="skill"><option value="read">読み</option><option value="write">書き</option><option value="meaning">意味</option><option value="mix">おまかせ</option></select></label>
+          <label>出題内容<select id="skill"><option value="read">読み</option><option value="write">書き</option><option value="meaning">意味</option><option value="cloze">例文穴埋め</option><option value="mix">おまかせ</option></select></label>
           <label>回答方法<select id="method"><option value="choice">選択式</option><option value="input">文字入力</option><option value="draw">手書き・自己採点</option></select></label>
           <label>問題数<select id="count"></select></label>
           <label>制限時間（1問）<select id="limit"><option value="0">なし</option><option value="10">10秒</option><option value="20">20秒</option><option value="30">30秒</option></select></label>
+        </div>
+        <div id="schoolPanel" hidden>
+          <label>出題範囲<select id="unit"></select></label>
+          <div id="unitInfo"></div>
         </div>
         <p class="muted" id="hint"></p>
         <button id="start" class="primary">学習スタート</button>
@@ -70,7 +74,7 @@
         <button id="history">学習記録</button>
       </div>
       <p class="muted" id="reviewNote" hidden></p>
-      <p class="muted" id="privacy">学習記録はこのブラウザだけに保存されます。コースの学年は目安です。</p>
+      <p class="muted" id="privacy">学習記録はこのブラウザだけに保存されます。小学校は学年別漢字配当表に対応しています。</p>
     </section>
     <section id="users" class="panel narrow" hidden>
       <h1>生徒の切り替え</h1>

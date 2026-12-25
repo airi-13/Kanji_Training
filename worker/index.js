@@ -1,7 +1,7 @@
 import '../lessons.js';
 import '../catalog.js';
 
-const seed = globalThis.kanjiSeed.flatMap(c=>c.items.map(row=>({...row,picture:row.picture||'',active:true})));
+const seed = globalThis.KanjiCatalog.initial();
 const cookieName = '__Host-kanjiAdmin';
 let initialized;
 async function setup(db) {
@@ -32,7 +32,7 @@ async function save(db,{revision,rows}) {
   try {globalThis.KanjiCatalog.validate(rows);}
   catch(e) {return error(e.message);}
   const data = JSON.stringify(rows.map(({id,word,kana,meaning,example,picture='',grade,active})=>
-    ({id,word,kana,meaning,example,picture,grade,active})));
+    ({id,word,kana,meaning,example,picture,grade,active,target:globalThis.kanjiTargets.get(id)||''})));
   if (new TextEncoder().encode(data).length > 1500000) return error('教材の保存容量を超えました。');
   const result = revision === 0 ?
     await db.prepare('INSERT OR IGNORE INTO materials (id,revision,data) VALUES(1,1,?)').bind(data).run() :
@@ -129,7 +129,7 @@ async function student(db,body) {
     for (const answer of answers) {
       if (!Array.isArray(answer) || answer.length!==5) return error('invalid');
       const [id,skill,method,ok,cause] = answer;
-      if (!allowed.has(id) || !['read','write','meaning'].includes(skill) ||
+      if (!allowed.has(id) || !['read','write','meaning','cloze'].includes(skill) ||
           !['choice','input','draw'].includes(method) || typeof ok!=='boolean' ||
           !['answer','timeout','skip','self'].includes(cause)) return error('invalid');
       const key = skill+':'+id;

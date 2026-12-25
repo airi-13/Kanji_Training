@@ -76,7 +76,28 @@ function setDefaults() {
   $('method').value = 'choice';
   $('skill').value = 'read';
   $('limit').value = 0;
-  const poolSize = record.grade === -1 ? items.length : courses[record.grade].items.length;
+  const pool = currentCourse();
+  const letters = pool.filter(r=>r.target);
+  $('schoolPanel').hidden = !letters.length || record.grade===-1;
+  $('unit').replaceChildren(new Option('すべて（'+pool.length+'問）','all'));
+  if (!$('schoolPanel').hidden) {
+    for(let i=0; i<letters.length; i+=10) {
+      const group=letters.slice(i,i+10);
+      $('unit').add(new Option(`${i+1}〜${i+group.length}字　${group.map(r=>r.target).join('')}`,String(i)));
+    }
+  }
+  updateCount();
+}
+const currentCourse = () => record.grade === -1 ? items : courses[record.grade].items;
+function currentPool() {
+  const pool = currentCourse();
+  if ($('unit').value==='all') return pool;
+  const from=Number($('unit').value);
+  return pool.filter(r=>r.target).slice(from,from+10);
+}
+function updateCount(){
+  const little=record.grade===0;
+  const poolSize=currentPool().length;
   const counts = [3,5,10,15,20,30].filter(n => n <= poolSize);
   if (poolSize && poolSize < 30 && !counts.includes(poolSize)) counts.push(poolSize);
   $('count').innerHTML = counts.map(n => `<option value="${n}">${n}問</option>`).join('');
@@ -104,18 +125,26 @@ function updateHome() {
   updateMethods();
 }
 
+$('unit').onchange=()=>{updateCount();updateMethods();};
+
 function updateMethods() {
   const skill = $('skill').value;
   const method = $('method');
   method.querySelector('[value=draw]').disabled = skill !== 'write';
-  if (skill === 'meaning' || (method.value === 'draw' && skill !== 'write')) method.value = 'choice';
-  method.disabled = skill === 'meaning';
-  $('format').disabled = skill === 'write';
-  if (skill === 'write') $('format').value = 'example';
+  if (choiceOnly(skill) || (method.value === 'draw' && skill !== 'write')) method.value = 'choice';
+  method.disabled = choiceOnly(skill);
+  $('format').disabled = skill === 'write' || skill === 'cloze';
+  if (!$('schoolPanel').hidden) {
+    const pool=currentPool().filter(r=>r.target);
+    const hasTried=r=>(skill==='mix'?Object.keys(skills):[skill]).some(k=>record.progress[keyFor(r,k)]);
+    $('unitInfo').textContent=`${skill==='mix'?'いずれかの問題':skills[skill]}を練習済み　${pool.filter(hasTried).length} / ${pool.length}字`;
+  }
+  if ($('format').disabled) $('format').value = 'example';
   const tips = [];
   if ($('start').disabled) tips.push('このコースに出題中の教材がありません。ほかのコースを選んでください。');
   if (skill === 'meaning') tips.push('意味は選択式です。');
-  if (skill === 'mix') tips.push('読み・書き・意味から出題。意味は選択式、書きは例文です。');
+  if (skill === 'cloze') tips.push('文と意味を手がかりに、空欄に入る言葉を選びます。');
+  if (skill === 'mix') tips.push('読み・書き・意味・例文穴埋めを出題します。意味と穴埋めは選択式です。');
   if (skill === 'write') tips.push('書きは例文を見て漢字で答えます。');
   if (method.value === 'draw') tips.push('指やペンで書いて、お手本と見比べましょう。');
   if (record.grade === 0) tips.push('はじめは おとなと いっしょに やってみよう。');
@@ -165,7 +194,7 @@ $('switchUser').onclick = $('studentTab').onclick = () => switchPanel(false);
 $('adminTab').onclick = () => switchPanel(true);
 
 $('start').onclick = () => start(makeSession({
-  grade:record.grade, skill:$('skill').value, format:$('format').value,
+  grade:record.grade, pool:currentPool(), skill:$('skill').value, format:$('format').value,
   method:$('method').value, count:Number($('count').value), limit:Number($('limit').value)
 }));
 $('review').onclick = () => start(reviewSession(record, record.grade).slice(0, 30));
@@ -193,13 +222,23 @@ function ask() {
   $('feedback').replaceChildren();
   $('task').textContent = {
     read: little ? 'なんて よむかな？' : '読みをひらがなで答えよう',
-    write: little ? 'かんじに しよう' : '下線の部分を漢字で答えよう',
+    write: little ? 'かんじに しよう' : item.target ? '□ に入る漢字を1字答えよう' : '下線の部分を漢字で答えよう',
+    cloze: little ? 'あう ことばを えらぼう' : '文に合う言葉を選ぼう',
     meaning: little ? 'どんな いみかな？' : '意味を選ぼう'
   }[skill];
-  const value = skill === 'write' ? item.kana : item.word;
+  const value = skill === 'write' ? writingPrompt(item) : skill==='cloze' ? '（　）' : item.word;
   const target = `<span class="target-word${sentence?'':' solo'}">${escapeText(value)}</span>`;
   const picture = little && skill !== 'meaning' ? `<span class="picture" aria-hidden="true">${escapeText(item.picture)}</span>` : '';
   $('prompt').innerHTML = picture + '<div>' + (sentence ? escapeText(item.example).replace('_', () => target) : target) + '</div>';
+  const clue = skill==='cloze' ? 'ヒント　'+item.meaning :
+    skill==='write' && item.target ? '読み　'+item.kana :
+    !sentence && item.target ? item.example.replace('_',item.word) : '';
+  if (clue) {
+    const hint = document.createElement('div');
+    hint.className = 'clue';
+    hint.textContent = clue;
+    $('prompt').append(hint);
+  }
   const response = $('response');
   response.replaceChildren();
   if (method === 'choice') {
@@ -241,14 +280,14 @@ function ask() {
 
 function submit(value) {
   const q = questions[logs.length];
-  grade(normalized(value) === normalized(correctAnswer(q)), 'answer', value);
+  grade(accepts(q,value), 'answer', value);
 }
 
 function drawPads(q) {
-  $('response').innerHTML = `<p class="muted">左から1文字ずつ書こう。書き直すときは「消す」を押してください。</p>
+  $('response').innerHTML = `<p class="muted">${q.item.target?'□ に入る1文字を書こう。':'左から1文字ずつ書こう。'}書き直すときは「消す」を押してください。</p>
     <div class="pad" id="pads"></div><div class="actions" id="tools"><button id="clear">消す</button>
     <button id="check" class="secondary" disabled>お手本を見る</button></div>`;
-  for (let i=0; i<[...q.item.word].length; i++) {
+  for (let i=0; i<[...correctAnswer(q)].length; i++) {
     const pad = document.createElement('canvas');
     pad.width = pad.height = 480;
     pad.setAttribute('aria-label', `${$('pads').childElementCount+1}文字目の手書き欄`);
@@ -296,7 +335,7 @@ function drawPads(q) {
     $('response').querySelector('.skip').remove();
     $('response').querySelector('p').textContent = '自分の字と下のお手本を見比べてみよう。';
     $('pads').querySelectorAll('canvas').forEach(canvas => canvas.style.touchAction = 'auto');
-    $('response').insertAdjacentHTML('beforeend', `<div class="pad">${[...q.item.word].map(char =>
+    $('response').insertAdjacentHTML('beforeend', `<div class="pad">${[...correctAnswer(q)].map(char =>
       '<span class="sample">'+char+'</span>').join('')}</div><div class="actions">
       <button id="miss">もう少し</button><button class="secondary" id="pass">書けた</button></div>`);
     $('miss').onclick = () => grade(false,'self');
@@ -322,11 +361,14 @@ function grade(ok, cause, value='') {
   $('response').replaceChildren();
   $('time').textContent = skills[q.skill];
   const little = item.grade === 0;
+  const alternative = q.skill==='read' && alternate(item);
   const verdict = cause === 'timeout' ? '時間切れ' : little ?
     (ok ? 'せいかい！' : 'おぼえてみよう') : (ok ? '正解！' : '答えを確認しよう');
   $('feedback').innerHTML = `<b class="${ok?'correct':'wrong'}">${verdict}${cause==='self'?'（自己採点）':''}</b>
     ${value && !ok ? '<p>あなたの答え　'+escapeText(value)+'</p>' : ''}
+    ${q.skill==='write'&&item.target?'<p class="answerKanji">'+item.target+'</p>':''}
     <p><b>${item.word}（${item.kana}）</b></p>
+    ${alternative?'<p>「'+alternative+'」とも読みます。</p>':''}
     <p>${escapeText(item.meaning)}</p><p class="muted">${escapeText(item.example.replace('_', item.word))}</p>
     <button class="primary" id="next">${logs.length===questions.length ? (little?'けっかをみる':'結果を見る') : (little?'つぎへ':'次へ')}</button>`;
   $('next').onclick = ask;
@@ -374,7 +416,7 @@ function listEntries() {
   const grade = Number($('scope').value);
   const term = normalized($('search').value);
   const match = item => item && (grade===-1 || item.grade===grade) &&
-    (item.word.includes(term) || item.kana.includes(term));
+    (item.word.includes(term) || item.kana.includes(term) || alternate(item)?.includes(term));
   const container = $('records');
   if (listMode === 'history') {
     const history = record.history.filter(log => match(byId.get(log.id)));
@@ -383,16 +425,17 @@ function listEntries() {
     return;
   }
   const found = items.filter(match);
+  if (term.length===1) found.sort((a,b)=>Number(b.target===term)-Number(a.target===term));
   container.innerHTML = '<p class="muted">'+found.length+'件 ・ 開くと例文と練習記録が見られます。</p>' +
     found.map((item,i) => {
       const progress = Object.entries(skills).map(([key,label]) => {
         const p = record.progress[keyFor(item,key)];
         return label+' '+(p ? p.right+'/'+p.attempts : '未学習');
       }).join('　');
-      return `<details class="entry"><summary>${escapeText(item.picture || '')} ${item.word}<small>${item.kana}</small></summary>
+      return `<details class="entry"><summary>${item.target?'<span class="focusChar">'+item.target+'</span>':escapeText(item.picture || '')} ${item.word}<small>${item.kana}</small></summary>
         <p>${escapeText(item.meaning)}</p><p>${escapeText(item.example).replace('_','<b>'+item.word+'</b>')}</p>
         <p class="muted">${courses[item.grade].label} ・ ${progress}</p>
-        <button class="secondary" data-index="${i}">この語を書いてみる</button></details>`;
+        <button class="secondary" data-index="${i}">${item.target?'この字を書いてみる':'この語を書いてみる'}</button></details>`;
     }).join('');
   container.querySelectorAll('button').forEach(button => button.onclick = () =>
     start([{item:found[Number(button.dataset.index)],skill:'write',sentence:true,method:'draw',limit:0}]));
