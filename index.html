@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="lessons.js"></script>
   <script defer src="practice.js"></script>
+  <script defer src="cloud.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -17,10 +18,35 @@
   <main id="app" class="container">
     <p id="notice" class="error" role="status" hidden>このブラウザでは記録を保存できません。ページを閉じると記録が消えます。</p>
     <noscript>JavaScriptを有効にしてご利用ください。</noscript>
+    <div id="cloudStatus" role="status" hidden><span id="cloudMessage"></span>
+      <button id="syncAgain" hidden>再送</button>
+    </div>
+    <section id="login" class="panel narrow" hidden>
+      <h1>生徒ログイン</h1>
+      <p class="muted">先生から受け取った番号とコードを入力します。端末に保存した記録とは別に学習を始めます。</p>
+      <form id="loginForm" autocomplete="off">
+        <label>生徒番号<input id="studentNumber" required inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="5桁の数字"></label>
+        <label>ログインコード<input id="studentCode" type="password" required maxlength="32" autocomplete="off"></label>
+        <button id="signIn" class="primary">ログイン</button>
+      </form>
+      <p id="loginError" class="error" role="alert"></p>
+      <button id="cancelLogin">ホームへ戻る</button>
+    </section>
+    <dialog id="renew" class="panel narrow">
+      <h2>記録の保存を再開</h2>
+      <form id="renewForm" autocomplete="off">
+        <label>ログインコード<input id="renewCode" type="password" required maxlength="32" autocomplete="off"></label>
+        <button class="primary" id="renewSubmit">再認証して保存</button>
+      </form>
+      <p class="error" id="renewError" role="alert"></p>
+      <button id="renewCancel">閉じる</button>
+      <button id="renewLogout">ログアウト</button>
+    </dialog>
     <section id="home" hidden>
       <div class="welcome">
         <div><small id="greeting">ようこそ</small><h1 id="name"></h1></div>
-        <button id="switchUser">生徒の切り替え</button>
+        <div class="account"><button id="loginButton" class="secondary" hidden>生徒ログイン</button>
+          <button id="switchUser">生徒の切り替え</button></div>
       </div>
       <div id="stats" class="stats"></div>
       <section class="panel">
@@ -42,7 +68,7 @@
         <button id="history">学習記録</button>
       </div>
       <p class="muted" id="reviewNote" hidden></p>
-      <p class="muted">学習記録はこのブラウザだけに保存されます。コースの学年は目安です。</p>
+      <p class="muted" id="privacy">学習記録はこのブラウザだけに保存されます。コースの学年は目安です。</p>
     </section>
     <section id="users" class="panel narrow" hidden>
       <h1>生徒の切り替え</h1>

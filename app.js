@@ -33,6 +33,7 @@ try {
 } catch { $('notice').hidden = false; }
 
 function save() {
+  if (classroom) return;
   try {
     localStorage.setItem(prefix + user, JSON.stringify(record));
     localStorage.setItem(prefix + 'current', String(user));
@@ -56,7 +57,7 @@ function stats(id, values) {
 
 function openHome() {
   show('home');
-  $('name').textContent = avatars[user] + ' さん';
+  $('name').textContent = classroom ? '生徒 ' + classroom.id : avatars[user] + ' さん';
   $('course').value = record.grade;
   updateHome();
 }
@@ -313,6 +314,7 @@ function grade(ok, cause, value='') {
   const {item} = q;
   const log = recordAnswer(record, q, ok, cause);
   logs.push({...log, value});
+  if (classroom) queueAnswer(log, record.grade);
   save();
   $('response').replaceChildren();
   $('time').textContent = skills[q.skill];
@@ -355,7 +357,7 @@ function results() {
 
 function openList(mode, scope=record.grade) {
   listMode = mode;
-  $('listTitle').textContent = mode === 'book' ? '漢字図鑑' : avatars[user]+' さんの記録';
+  $('listTitle').textContent = mode === 'book' ? '漢字図鑑' : classroom ? '生徒 '+classroom.id+' の記録' : avatars[user]+' さんの記録';
   $('scope').value = scope;
   $('search').value = '';
   show('list');
@@ -394,3 +396,5 @@ function listEntries() {
 }
 
 selectUser(user);
+
+enableClassroom();

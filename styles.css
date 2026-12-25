@@ -81,3 +81,8 @@ canvas{touch-action:none;cursor:crosshair}
  .brand{font-size:16px}
  .stat{font-size:12px}
 }
+.account{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#cloudStatus{color:#485669;font-size:14px;display:flex;gap:8px;align-items:center;margin-bottom:12px}
+#cloudStatus button{flex-shrink:0}
+#renew{margin:auto;max-width:min(92vw,440px)}
+@media(max-width:520px){.account{flex-direction:column}.account button{font-size:13px;padding:7px 9px}}
