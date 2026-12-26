@@ -126,7 +126,7 @@ function mergeAnswers_(state, req, allowed, now) {
   for (const a of req.answers) {
     if (!Array.isArray(a) || a.length !== 5) return 'invalid';
     const [id,skill,method,ok,cause] = a;
-    if (!allowed.has(id) || !['read','write','meaning','cloze'].includes(skill) ||
+    if (!allowed.has(id) || !['read','write','meaning','cloze','mRead1','mRead2','mRead3','mWrite1','mWrite2','mWrite3','mOrder','mRadical'].includes(skill) ||
         !['choice','input','draw'].includes(method) || typeof ok !== 'boolean' ||
         !['answer','timeout','skip','self'].includes(cause)) return 'invalid';
     const key = skill+':'+id;

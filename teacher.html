@@ -10,6 +10,8 @@
   <link rel="icon" href="./icon.svg">
   <script defer src="./lessons.js"></script>
   <script defer src="./catalog.js"></script>
+  <script defer src="./curriculum/checks.js"></script>
+  <script defer src="./mastery-core.js"></script>
   <script defer src="./teacher.js"></script>
 </head>
 <body class="teacher">
@@ -76,6 +78,16 @@
         <p class="error" role="alert" id="editError"></p>
         <button id="commit" class="primary">保存する</button>
       </form>
+    </dialog>
+    <dialog id="report" class="panel masterPanel">
+      <div class="toolbar"><h2 id="reportTitle"></h2><button id="closeReport">閉じる</button></div>
+      <div class="filters checkMode">
+        <label>学年<select id="reportGrade"></select></label>
+        <label>習得状況<select id="reportStatus"><option value="all">すべて</option><option>未確認</option><option>確認中</option><option>要復習</option><option>習得済み</option></select></label>
+      </div>
+      <div id="reportSummary"></div>
+      <p class="muted">各問題の最後の結果で判定します。○ 達成　× 要復習　— 未確認</p>
+      <div id="reportRows"></div>
     </dialog>
     <dialog id="issued" class="panel narrow">
       <h2>ログインコード</h2>

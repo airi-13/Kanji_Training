@@ -6,7 +6,7 @@ const byId = new Map(items.map(item => [item.id, item]));
 const keyFor = (item, skill) => skill + ':' + item.id;
 const choiceOnly = skill => skill === 'meaning' || skill === 'cloze';
 function correctAnswer({item,skill}) {
-  if (skill === 'write') return item.target || item.word;
+  if (skill === 'write' || skill.startsWith('mWrite')) return item.target || item.word;
   return item[{read:'kana',meaning:'meaning',cloze:'word'}[skill]];
 }
 // 例文の文脈で成り立つ別の読み。教材を変更した際に誤適用しないよう表記と読みを照合する。

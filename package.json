@@ -5,7 +5,7 @@
     "build":"node tools/assets.mjs",
     "dev":"npm run build && wrangler dev",
     "deploy":"npm run build && wrangler deploy",
-    "test":"node tests/check.cjs && node tests/server.cjs"
+    "test":"node tests/check.cjs && node tests/mastery.cjs && node tests/server.cjs"
   },
   "devDependencies":{"wrangler":"4.177.0"}
 }

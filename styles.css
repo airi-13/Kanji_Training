@@ -135,3 +135,76 @@ footer a{color:#475466;font-size:14px}
   #unit{font-size:14px}
   #prompt .clue{font-size:16px}
 }
+
+/* 漢字ごとの習得状況 */
+#masterLink{background:white;display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:12px;border:1px solid #efc9cc;border-left:5px solid #e60012;margin:18px 0 0;padding:16px 20px;border-radius:12px}
+#masterLink b{font-size:18px}
+#masterLink small{display:block;font-size:14px;font-weight:500;color:#495466;margin-top:4px}
+#masterCount{margin-left:auto;color:#ac0010}
+#masterLink span:last-child{font-size:25px;color:#bf0012}
+.masterPanel h2{margin-bottom:8px}
+.masterPanel .checkMode{grid-template-columns:repeat(2,minmax(0,1fr))}
+.meterHeader,.masterPanel .pager{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:15px}
+.meterHeader span{font-weight:700;color:#ab0011}
+.masterPanel progress{appearance:none;display:block;width:100%;height:9px;border:none;border-radius:8px;background:#e8ebef;overflow:hidden;accent-color:#d00010}
+.masterPanel progress::-webkit-progress-bar{background:#e8ebef}
+.masterPanel progress::-webkit-progress-value{background:#d00010}
+.masterCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+.masterCounts>div{border-radius:9px;background:#f4f6f8;color:#465064;font-size:14px;text-align:center;padding:8px 2px}
+.masterCounts strong{display:block;color:#152032;font-size:18px;margin-top:3px}
+.masterLine{display:grid;grid-template-columns:1.1fr repeat(4,1fr);align-items:center;text-align:center;padding:6px 0;gap:8px;border-bottom:1px solid #eef0f4}
+.masterLine button,.masterLine>span{min-width:0;padding:9px 0;font-weight:700;color:#465267;background:#f2f4f8;font-size:15px;border-radius:8px}
+.masterLine.tableTitle>span{font-size:14px;background:none;color:#475367}
+.masterLine .charKey{background:white;font-size:25px;color:#192238;line-height:1.25;padding:3px 0}
+.masterLine .charKey small{font-size:12px;display:block;color:#606b7e}
+.masterLine .passed{color:#076141;background:#dcf6e9}
+.masterLine .missed{color:#bd0010;background:#ffebed}
+.masterLine .begun{color:#204ba4;background:#e5efff}
+#checkRows button:hover{outline:1px solid #b00010}
+#report{width:min(660px,95vw)}
+#report .toolbar{position:sticky;top:-1px;background:#fff;padding:5px 0}
+#prompt.compact{min-height:auto;margin:12px 0;font-size:16px}
+#feedback .checkAnswer{font-size:24px;font-weight:700;color:#182339}
+.radicals{grid-template-columns:repeat(2,minmax(0,1fr))}
+.radicals button{font-size:19px;padding:18px 4px}
+.trace{display:block;background:white;width:min(85%,310px,43vh);height:auto;aspect-ratio:1/1;margin:10px auto;border:1px solid #9da9bc;border-radius:8px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.trace.model{width:min(80%,222px);cursor:default;touch-action:auto}
+.trace path{pointer-events:none;fill:none}
+.trace .ink,.trace .guide{stroke:#dce0e6;stroke-linecap:round;stroke-linejoin:round;stroke-width:3.5}
+.trace .ink{stroke:#233149;stroke-width:3}
+.traceTools{display:flex;justify-content:center;gap:8px;align-items:center}
+.traceTools button{margin:0;width:auto}
+.traceStatus{color:#455266;font-size:14px;font-weight:650;text-align:center;margin:6px auto}
+footer{line-height:2}
+footer a{font-size:12px}
+@media(max-width:650px){
+ #masterLink{padding:13px 11px;gap:6px;flex-wrap:wrap}
+ #masterLink b{font-size:16px}
+ #masterLink small{font-size:12px}
+ #masterCount{font-size:13px}
+ .panel.masterPanel{padding:14px}
+ .masterPanel .checkMode{gap:8px}
+ .masterPanel select,.masterPanel input{font-size:14px}
+ .masterLine{gap:4px}
+ .masterLine.tableTitle>span{font-size:13px}
+ .masterLine .charKey small{font-size:11px}
+ .masterLine .charKey{font-size:23px}
+ .traceTools{gap:6px}
+ .traceTools button{font-size:14px;padding:10px 7px}
+ .radicals{grid-template-columns:1fr;gap:8px}
+ .radicals button{font-size:18px;padding:13px 6px}
+ #assessment h1{font-size:19px}
+ #assessment .welcome button{white-space:nowrap}
+ #assessment .welcome{gap:4px}
+}
+@media(max-width:420px){
+ #masterLink{display:grid;grid-template-columns:1fr auto}
+ #masterCount{grid-row:2;grid-column:1;margin:0}
+ #masterLink span:last-child{grid-column:2;grid-row:1/3}
+ #prompt .solo{font-size:36px}
+ .masterPanel .filters{grid-template-columns:1fr}
+ .masterPanel .checkMode{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .masterCounts>div{font-size:12px}
+ .masterCounts strong{font-size:16px}
+ .masterLine .charKey small{font-size:10px}
+}

@@ -24,7 +24,7 @@ function restoreClassroom(state) {
   result.grade = state.grade === -1 || courses[state.grade] ? state.grade : 1;
   for (const [key, [attempts,right,missed,method]] of Object.entries(state.p)) {
     const [skill,id] = key.split(':');
-    if (!byId.has(id) || !Object.hasOwn(skills,skill)) continue;
+    if (!byId.has(id) || (!Object.hasOwn(skills,skill) && !isCheck(skill))) continue;
     result.progress[key] = {attempts,right,missed,method};
     result.total += attempts;
     result.right += right;
@@ -154,9 +154,10 @@ async function logoutClassroom() {
   classroom = null;
   questions = [];
   logs = [];
-  for (const id of ['records','resultRows','response','feedback','prompt','score','breakdown','listTitle']) {
+  for (const id of ['records','resultRows','response','feedback','prompt','score','breakdown','listTitle','checkRows','checkSummary','resultProgress','checkPage','masterCount']) {
     $(id).replaceChildren();
   }
+  $('checkSearch').value='';
   $('switchUser').hidden = false;
   $('loginButton').textContent = '生徒ログイン';
   $('privacy').textContent = '学習記録はこのブラウザだけに保存されます。小学校は学年別漢字配当表に対応しています。';

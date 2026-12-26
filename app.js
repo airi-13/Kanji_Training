@@ -19,7 +19,13 @@ function escapeText(value) {
 
 function readRecord(index) {
   try {
-    return JSON.parse(localStorage.getItem(prefix + index)) || newRecord();
+    const loaded=JSON.parse(localStorage.getItem(prefix + index)) || newRecord();
+    for (const [key,entry] of Object.entries(loaded.progress)) {
+      if(!Array.isArray(entry))continue;
+      const [attempts,right,missed,method]=entry;
+      loaded.progress[key]={attempts,right,missed,method};
+    }
+    return loaded;
   } catch {
     $('notice').hidden = false;
     return null;
@@ -35,7 +41,10 @@ try {
 function save() {
   if (classroom) return;
   try {
-    localStorage.setItem(prefix + user, JSON.stringify(record));
+    // 6人分の記録を保存できるよう、項目数の多い成績だけ配列に圧縮する。
+    const progress=Object.fromEntries(Object.entries(record.progress).map(([key,p])=>
+      [key,[p.attempts,p.right,p.missed,p.method]]));
+    localStorage.setItem(prefix + user, JSON.stringify({...record,progress}));
     localStorage.setItem(prefix + 'current', String(user));
   } catch { $('notice').hidden = false; }
 }
@@ -107,6 +116,7 @@ function updateCount(){
 
 function updateHome() {
   const little = record.grade === 0;
+  checkHome();
   $('level').textContent = record.grade === -1 ? '全コース' : courses[record.grade].label;
   $('title').textContent = little ? 'かんじの れんしゅう' : '学習を始める';
   $('start').textContent = little ? 'はじめる' : '学習スタート';
@@ -201,7 +211,10 @@ $('review').onclick = () => start(reviewSession(record, record.grade).slice(0, 3
 $('again').onclick = () => start(shuffled(questions));
 $('retry').onclick = () => start(questions.filter((_, i) => !logs[i].ok).map(q => ({...q, limit:0})));
 $('quit').onclick = () => {
-  if (confirm('ホームに戻りますか？ 採点済みの記録は残ります。')) openHome();
+  const check=isCheck(questions[0].skill);
+  if(confirm((check?'習得一覧':'ホーム')+'に戻りますか？ 採点済みの記録は残ります。')) {
+    if(check)openBoard();else openHome();
+  }
 };
 
 function start(batch) {
@@ -220,6 +233,8 @@ function ask() {
   $('level').textContent = courses[item.grade].label;
   $('counter').textContent = `${logs.length+1} / ${questions.length}`;
   $('feedback').replaceChildren();
+  $('prompt').classList.remove('compact');
+  if(isCheck(skill))return askCheck(q);
   $('task').textContent = {
     read: little ? 'なんて よむかな？' : '読みをひらがなで答えよう',
     write: little ? 'かんじに しよう' : item.target ? '□ に入る漢字を1字答えよう' : '下線の部分を漢字で答えよう',
@@ -364,6 +379,7 @@ function grade(ok, cause, value='') {
   const alternative = q.skill==='read' && alternate(item);
   const verdict = cause === 'timeout' ? '時間切れ' : little ?
     (ok ? 'せいかい！' : 'おぼえてみよう') : (ok ? '正解！' : '答えを確認しよう');
+  if(isCheck(q.skill))return feedbackCheck(q,verdict,ok,value,cause);
   $('feedback').innerHTML = `<b class="${ok?'correct':'wrong'}">${verdict}${cause==='self'?'（自己採点）':''}</b>
     ${value && !ok ? '<p>あなたの答え　'+escapeText(value)+'</p>' : ''}
     ${q.skill==='write'&&item.target?'<p class="answerKanji">'+item.target+'</p>':''}
@@ -378,12 +394,13 @@ function grade(ok, cause, value='') {
 
 function logRow(log, history) {
   const item = byId.get(log.id);
+  const check=isCheck(log.skill);
   const cause = {skip:'スキップ',timeout:'時間切れ',self:'自己採点',answer:''}[log.cause];
   const date = history ? new Date(log.now).toLocaleString('ja-JP') + '　' : '';
   return `<div class="answer-row"><b class="${log.ok?'correct':'wrong'}">${log.ok?'○':'×'}</b>
-    <div class="detail">${item.word}（${item.kana}）
-    <small>${date}${skills[log.skill]}　${cause}${log.value && !log.ok ? '回答　'+escapeText(log.value) : ''}</small>
-    <small>${escapeText(item.meaning)}</small></div></div>`;
+    <div class="detail">${check?item.target+'　'+checkLabel(item,log.skill):item.word+'（'+item.kana+'）'}
+    <small>${date}${check?'習得チェック':skills[log.skill]}　${cause}${log.value && !log.ok ? '回答　'+escapeText(log.value) : ''}</small>
+    ${check?'':'<small>'+escapeText(item.meaning)+'</small>'}</div></div>`;
 }
 
 function results() {
@@ -398,6 +415,8 @@ function results() {
   }).filter(Boolean).join('　');
   $('resultRows').innerHTML = logs.map(log => logRow(log,false)).join('');
   $('retry').hidden = right === logs.length;
+  $('masterResult').hidden=!isCheck(questions[0].skill);
+  if(!$('masterResult').hidden)checkResults();
 }
 
 function openList(mode, scope=record.grade) {
@@ -432,10 +451,18 @@ function listEntries() {
         const p = record.progress[keyFor(item,key)];
         return label+' '+(p ? p.right+'/'+p.attempts : '未学習');
       }).join('　');
+      const review=item.target?Mastery.bank.get(item.target):null;
+      const mark=key=>{
+        const p=record.progress[keyFor(item,key)];
+        return p?(p.missed?'×':'○'):'—';
+      };
+      const school=review?`<p>部首　${radicalTitle(review)}　${review.count}画</p>
+        <p>習得チェック　${Mastery.status(Mastery.assess(record.progress,item))}</p>
+        <p class="muted">${review.words.map((w,j)=>w.word+'（'+w.readings[0]+'）　読み '+mark('mRead'+(j+1))+'　書き '+mark('mWrite'+(j+1))).join('<br>')}<br>書き順 ${mark('mOrder')}　部首 ${mark('mRadical')}</p>`:'';
       return `<details class="entry"><summary>${item.target?'<span class="focusChar">'+item.target+'</span>':escapeText(item.picture || '')} ${item.word}<small>${item.kana}</small></summary>
         <p>${escapeText(item.meaning)}</p><p>${escapeText(item.example).replace('_','<b>'+item.word+'</b>')}</p>
         <p class="muted">${courses[item.grade].label} ・ ${progress}</p>
-        <button class="secondary" data-index="${i}">${item.target?'この字を書いてみる':'この語を書いてみる'}</button></details>`;
+        ${school}<button class="secondary" data-index="${i}">${item.target?'この字を書いてみる':'この語を書いてみる'}</button></details>`;
     }).join('');
   container.querySelectorAll('button').forEach(button => button.onclick = () =>
     start([{item:found[Number(button.dataset.index)],skill:'write',sentence:true,method:'draw',limit:0}]));
@@ -458,6 +485,7 @@ async function initialize() {
   } finally {
     $('loading').hidden=true;
   }
+  setupBoard();
   selectUser(user);
   enableClassroom();
 }

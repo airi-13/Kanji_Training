@@ -1,6 +1,7 @@
 import '../lessons.js';
 import '../catalog.js';
 
+const checkSkills = new Set(['mRead1','mRead2','mRead3','mWrite1','mWrite2','mWrite3','mOrder','mRadical']);
 const seed = globalThis.KanjiCatalog.initial();
 const cookieName = '__Host-kanjiAdmin';
 let initialized;
@@ -76,6 +77,14 @@ async function admin(path,request,env,body) {
   }
   const {id} = body;
   if (typeof id !=='string' || !/^\d{5}$/.test(id)) return error('生徒番号は数字5桁です。');
+  if (path === 'mastery') {
+    const student = await db.prepare('SELECT data FROM students WHERE id=?').bind(id).first();
+    if (!student) return error('生徒が見つかりません。',404);
+    const progress = student.data ? JSON.parse(student.data).p : {};
+    const marks = Object.entries(progress).filter(([key])=>checkSkills.has(key.split(':')[0]))
+      .map(([key,entry])=>[key,entry[2]]);
+    return response({marks});
+  }
   if (path === 'disable') {
     await db.prepare('UPDATE students SET enabled=0,digest=NULL WHERE id=?').bind(id).run();
     return response({ok:true});
@@ -129,7 +138,7 @@ async function student(db,body) {
     for (const answer of answers) {
       if (!Array.isArray(answer) || answer.length!==5) return error('invalid');
       const [id,skill,method,ok,cause] = answer;
-      if (!allowed.has(id) || !['read','write','meaning','cloze'].includes(skill) ||
+      if (!allowed.has(id) || (!['read','write','meaning','cloze'].includes(skill) && !(checkSkills.has(skill)&&globalThis.kanjiTargets.has(id))) ||
           !['choice','input','draw'].includes(method) || typeof ok!=='boolean' ||
           !['answer','timeout','skip','self'].includes(cause)) return error('invalid');
       const key = skill+':'+id;

@@ -12,6 +12,10 @@
   <script defer src="catalog.js"></script>
   <script defer src="practice.js"></script>
   <script defer src="cloud.js"></script>
+  <script defer src="curriculum/checks.js"></script>
+  <script defer src="mastery-core.js"></script>
+  <script defer src="stroke-order.js"></script>
+  <script defer src="mastery.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -51,6 +55,10 @@
           <button id="switchUser">生徒の切り替え</button></div>
       </div>
       <div id="stats" class="stats"></div>
+      <button id="masterLink" hidden>
+        <span><b>漢字の習得チェック</b><small>読み3語・書き3語・書き順・部首</small></span>
+        <span id="masterCount"></span><span aria-hidden="true">›</span>
+      </button>
       <section class="panel">
         <h2 id="title">学習を始める</h2>
         <div class="filters">
@@ -76,6 +84,33 @@
       <p class="muted" id="reviewNote" hidden></p>
       <p class="muted" id="privacy">学習記録はこのブラウザだけに保存されます。小学校は学年別漢字配当表に対応しています。</p>
     </section>
+    <section id="assessment" hidden>
+      <div class="welcome"><h1>漢字の習得チェック</h1><button data-home>ホームへ</button></div>
+      <div class="panel masterPanel">
+        <div class="filters">
+          <label>学年<select id="checkCourse"></select></label>
+          <label>出題範囲<select id="checkUnit"></select></label>
+          <label>書きの回答<select id="checkMethod"><option value="input">文字入力</option><option value="draw">手書き・自己採点</option></select></label>
+        </div>
+        <div id="checkSummary"></div>
+        <p class="muted">読み3語・書き3語・書き順・部首の計8問すべてに正解すると習得済み。各問題の最後の結果で判定します。</p>
+        <div class="filters checkMode">
+          <label>確認項目<select id="checkGroup"><option value="-1">4項目すべて</option><option value="0">読み 3語</option><option value="1">書き 3語</option><option value="2">書き順</option><option value="3">部首</option></select></label>
+          <label>出題対象<select id="checkMode"><option value="pending">未確認・不正解</option><option value="missed">不正解だけ</option><option value="all">正解済みも含む</option></select></label>
+        </div>
+        <button class="primary" id="beginCheck"></button>
+      </div>
+      <section class="panel masterPanel">
+        <h2>漢字ごとの記録</h2>
+        <div class="filters checkMode">
+          <label>一覧を絞り込む<select id="checkFilter"><option value="all">すべて</option><option>未確認</option><option>確認中</option><option>要復習</option><option>習得済み</option></select></label>
+          <label>漢字・熟語で検索<input type="search" id="checkSearch" placeholder="例　論、結論"></label>
+        </div>
+        <p class="muted">漢字を押すと1字ずつ、数字や記号を押すとその項目だけ確認できます。<br>○ 達成　× 要復習　— 未確認</p>
+        <div id="checkRows"></div>
+        <div class="pager" id="checkPager"><button id="checkPrev">前へ</button><span id="checkPage"></span><button id="checkNext">次へ</button></div>
+      </section>
+    </section>
     <section id="users" class="panel narrow" hidden>
       <h1>生徒の切り替え</h1>
       <div class="tabs"><button id="studentTab">生徒</button><button id="adminTab">記録の管理</button></div>
@@ -96,6 +131,9 @@
       <div class="stats" id="score"></div>
       <p id="breakdown"></p>
       <div id="resultRows"></div>
+      <div id="masterResult" hidden><div id="resultProgress"></div>
+        <div class="actions"><button id="toBoard">習得一覧へ</button><button id="continueCheck" class="secondary">続きを確認</button></div>
+      </div>
       <button class="primary" id="retry">間違えた問題をもう一度</button>
       <div class="actions"><button id="again">もう一度</button><button data-home>ホームへ戻る</button></div>
     </section>
@@ -110,6 +148,6 @@
       </div>
     </section>
   </main>
-  <footer>漢字トレーニング　<a id="teacherLink" href="./teacher.html">教材管理（お試し）</a></footer>
+  <footer>漢字トレーニング　<a id="teacherLink" href="./teacher.html">教材管理（お試し）</a><br>熟語・部首　<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG（JMdict・KANJIDIC2）</a>　<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><br>筆順　<a href="https://kanjivg.tagaini.net/">KanjiVG © Ulrich Apel</a>　<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>　<a href="https://github.com/airi-13/Kanji_Training/tree/main/curriculum">加工内容</a></footer>
 </body>
 </html>

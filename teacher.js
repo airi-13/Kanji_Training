@@ -55,6 +55,10 @@ function render() {
     const detail=node('div','','detail');
     if(entry.target) detail.append(node('span',entry.target,'focusChar'));
     detail.append(node('strong',entry.word+'　'+entry.kana),node('small',courses[entry.grade].label+' ・ '+entry.example.replace('_',entry.word)));
+    if(entry.target){
+      const data=Mastery.bank.get(entry.target);
+      detail.append(node('small','習得チェック　'+data.words.map(w=>w.word).join('・')+'　'+data.count+'画　'+data.radical+'（'+data.name+'）'));
+    }
     const toggle=action(entry.active?'非公開にする':'出題を再開',async ()=>{
       if(entry.active && !confirm(entry.word+' を出題対象から外しますか？')) return;
       await persist(rows.map(r=>r.id===entry.id?{...r,active:!r.active}:r),entry.word+' の出題状態を更新しました。');
@@ -179,7 +183,7 @@ async function students() {
     const rate=r.total?Math.round(100*r.correct/r.total)+'%':'—';
     detail.append(node('small',`正解 ${r.correct} / ${r.total}問　正答率 ${rate}`));
     if (r.updated) detail.append(node('small','最終学習　'+new Date(r.updated).toLocaleString('ja-JP')));
-    line.append(detail,action('再発行',async()=>{
+    line.append(detail,action('習得状況',()=>showReport(r.id)),action('再発行',async()=>{
       if(confirm(r.id+' のコードを再発行し、以前のコードを無効にしますか？')) await issue(r.id,true);
     }));
     if(r.enabled) line.append(action('利用停止',async()=>{
@@ -245,3 +249,28 @@ openBank().catch(err=>{
     notify(err.message,true);
   }else if(err.message!=='ログインしてください。') $('authError').textContent=err.message;
 });
+
+async function showReport(id) {
+  const {marks}=await request('admin/mastery',{id});
+  const progress=Object.fromEntries(marks.map(([key,missed])=>[key,{missed}]));
+  const school=rows.filter(r=>r.active&&r.target);
+  const grade=$('reportGrade'),filter=$('reportStatus');
+  grade.replaceChildren(new Option('小学校全体',''));
+  for(let i=1;i<=6;i++)grade.add(new Option(courses[i].label,i));
+  filter.value='all';
+  const draw=()=>{
+    const assessed=school.filter(r=>!grade.value||r.grade===Number(grade.value)).map(r=>Mastery.assess(progress,r));
+    $('reportSummary').innerHTML=Mastery.summaryHTML(assessed);
+    $('reportRows').innerHTML=Mastery.tableHTML(assessed.filter(r=>filter.value==='all'||Mastery.status(r)===filter.value),false);
+  };
+  grade.onchange=filter.onchange=draw;
+  $('reportTitle').textContent='生徒 '+id+' の習得状況';
+  draw();
+  $('report').showModal();
+  $('report').scrollTop=0;
+}
+$('closeReport').onclick=()=>$('report').close();
+$('report').onclose=()=>{
+  $('reportGrade').onchange=$('reportStatus').onchange=null;
+  for(const id of ['reportTitle','reportSummary','reportRows']) $(id).replaceChildren();
+};
